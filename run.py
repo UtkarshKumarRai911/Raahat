@@ -68,6 +68,8 @@ if __name__ == "__main__":
                     BillingMode="PAY_PER_REQUEST",
                 )
             print("Raahat on http://localhost:3000", flush=True)
-            Server(("0.0.0.0" if "--preview" in sys.argv else "127.0.0.1", 3000), Request).serve_forever()
+            Server(
+                ("0.0.0.0" if "--preview" in sys.argv else "127.0.0.1", 3000), Request
+            ).serve_forever()
         finally:
             db.terminate()

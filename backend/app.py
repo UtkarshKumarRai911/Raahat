@@ -4,7 +4,7 @@ from functools import lru_cache
 import boto3
 from botocore.config import Config
 from aws_lambda_powertools import Logger
-from dispatch import seed, expire, plan, priority, mutate, Conflict, require
+from dispatch import seed, expire, plan, priority, mutate, comparison, Conflict, require
 
 logger = Logger(service="raahat")
 table = os.environ.get("TABLE", "RaahatLocal")
@@ -78,8 +78,9 @@ def board(s, rev):
 
 def run(key, b):
     op = b.get("op", "read")
-    assert re.fullmatch("[a-f0-9]{32}", key)
-    assert op in [
+    if not re.fullmatch("[a-f0-9]{32}", key):
+        raise ValueError
+    if op not in [
         "read",
         "plan",
         "need",
@@ -91,10 +92,12 @@ def run(key, b):
         "release",
         "collect",
         "deliver",
-    ]
+    ]:
+        raise ValueError
     receipt = None
     if op not in ("read", "plan", "preview"):
-        assert re.fullmatch("[a-f0-9]{32}", b["token"])
+        if not re.fullmatch("[a-f0-9]{32}", b["token"]):
+            raise ValueError
         receipt = key + "#" + b["token"]
     for attempt in range(5):
         now = int(time.time())
@@ -112,7 +115,8 @@ def run(key, b):
         if replay or op == "read":
             return board(s, rev)
         if op == "plan":
-            return dict(rows=plan(s), rev=rev)
+            rows = plan(s)
+            return dict(rows=rows, rev=rev, **comparison(s, rows))
         if op == "claim":
             # Explicitly report a lost race rather than a generic stale board.
             require(
@@ -142,11 +146,15 @@ def run(key, b):
 def serve(method, path, raw):
     if path == "/api":
         try:
-            assert method == "POST" and len(raw) <= 4096
+            if method != "POST" or len(raw) > 4096:
+                raise ValueError
             data = json.loads(raw)
+            if not isinstance(data, dict):
+                raise ValueError
             payload = run(data.pop("room"), data)
             status = 200
         except Conflict as e:
+            logger.info("Dispatch conflict", extra={"reason": str(e)})
             status, payload = 409, {"error": str(e)}
         except (ValueError, TypeError, AssertionError, KeyError, AttributeError):
             status, payload = 400, {"error": "Invalid request"}

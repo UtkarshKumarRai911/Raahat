@@ -59,8 +59,19 @@ def seed(now):
     ]
     return dict(
         shelters=[
-            dict(id=i, name=n, lat=x, lng=y, need=q, temp=t, vulnerable=v)
-            for i, n, x, y, q, t, v in shelters
+            dict(
+                id=i,
+                name=n,
+                lat=x,
+                lng=y,
+                need=q,
+                temp=t,
+                vulnerable=v,
+                requested=now - delay,
+            )
+            for (i, n, x, y, q, t, v), delay in zip(
+                shelters, [840, 540, 1380, 1720, 2400, 1980]
+            )
         ],
         hubs=[dict(id=i, name=n, lat=x, lng=y, stock=q) for i, n, x, y, q in hubs],
         drivers=drivers,
@@ -272,3 +283,21 @@ def mutate(s, b, now):
     require(len(s["trips"]) <= 150, "Demo shift full. Reset to start another.")
     assert min(pending(s).values()) >= 0
     return s
+
+
+def comparison(s, rows):
+    """Compare new critical allocations with FIFO, keeping prior allocations fixed."""
+    needs = pending(s)
+    stock = sum(h["stock"] for h in s["hubs"])
+    critical = {p["id"] for p in s["shelters"] if priority(p) == "Critical"}
+    fifo = 0
+    for p in sorted(s["shelters"], key=lambda p: p["requested"]):
+        take = min(needs[p["id"]], stock)
+        if p["id"] in critical:
+            fifo += take
+        stock -= take
+    return dict(
+        fifo=fifo,
+        optimized=sum(r["qty"] for r in rows if r["dest"] in critical),
+        critical=sum(needs[i] for i in critical),
+    )
