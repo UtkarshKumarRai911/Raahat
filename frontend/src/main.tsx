@@ -473,6 +473,13 @@ function App() {
       </>
     );
   }
+  const lostClaim =
+    d?.kind === "trip" && trip?.driver && trip.driver !== driver;
+  const needsReview =
+    d &&
+    d.rev !== s.rev &&
+    ["hub", "shelter", "trip", "plan", "reset"].includes(d.kind) &&
+    !lostClaim;
   const titles: Record<string, string> = {
     scenario: "Shortage simulator",
     demo: "Demo controls",
@@ -769,7 +776,24 @@ function App() {
           </button>
         </footer>
       </main>
-      {d && (
+      {d && needsReview && (
+        <DialogBox name="Board updated" close={close}>
+          <p>
+            The board changed while this window was open. Review the latest
+            details before continuing.
+          </p>
+          {d.kind === "trip" && !trip ? (
+            <button className="btn" onClick={() => go(1)}>
+              View dispatch board
+            </button>
+          ) : (
+            <button className="btn" onClick={() => show(d.kind, d.id)}>
+              Review latest details
+            </button>
+          )}
+        </DialogBox>
+      )}
+      {d && !needsReview && (
         <DialogBox name={titles[d.kind]} close={close}>
           {d.kind === "scenario" && <Scenario board={s} key={s.rev} />}
           {d.kind === "activity" && <div className="items">{events(40)}</div>}
