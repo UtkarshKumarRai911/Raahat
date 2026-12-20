@@ -1,0 +1,7 @@
+# Sources and acknowledgements
+
+- [WeMakeDevs Winter Hacks](https://www.wemakedevs.org/aws/winter#ideas) supplied the Blanket Run prompt. The sample data, product flow and interface were developed for this project with OpenAI Codex assistance.
+- Delhi basemap rendered from [OpenFreeMap](https://openfreemap.org/) vector tiles using the [OpenMapTiles](https://openmaptiles.org/) schema. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), data under the Open Database License. Rendering tools included mapbox-vector-tile and Pillow. The WebP is an offline rendering. The labels and route overlays are illustrative.
+- React and React DOM use the MIT license, Leaflet uses BSD-2-Clause, and Lucide uses ISC with MIT notices. Manrope and Inter are distributed via Fontsource under SIL OFL 1.1. See [distributed notices](../frontend/public/NOTICES.txt).
+- [NetworkX](https://networkx.org/) supplies the flow solver under BSD-3-Clause. [Boto3](https://github.com/boto/boto3), [AWS Lambda Powertools](https://github.com/aws-powertools/powertools-lambda-python) and [AWS SAM CLI](https://github.com/aws/aws-sam-cli) use Apache-2.0. The setup script fetches [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html) from Amazon under its own license. No local database binaries are included in the repository.
+- TypeScript, Vite, Prettier, Ruff, pytest, Playwright, Chromium, cfn-lint and FFmpeg were used for development, testing or demo preparation.

@@ -1,0 +1,76 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Raahat synthetic winter relief demo
+Resources:
+  Boards:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 40
+        ThrottlingRateLimit: 10
+  Dispatch:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .aws-sam/package/
+      Runtime: python3.12
+      Handler: app.handler
+      MemorySize: 512
+      Timeout: 20
+      Environment:
+        Variables:
+          TABLE: !Ref Boards
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+              Resource: !GetAtt Boards.Arn
+      Events:
+        Web:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /{proxy+}
+            Method: GET
+            PayloadFormatVersion: '2.0'
+        Index:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /
+            Method: GET
+            PayloadFormatVersion: '2.0'
+        Action:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /api
+            Method: POST
+            PayloadFormatVersion: '2.0'
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Dispatch}'
+      RetentionInDays: 7
+Outputs:
+  Demo:
+    Description: Public demo URL
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/'
+  Table:
+    Value: !Ref Boards
+  Function:
+    Value: !Ref Dispatch

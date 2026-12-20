@@ -253,7 +253,11 @@ function App() {
       s.trips.filter((t) => t.dest === p.id && t.phase !== "Delivered"),
       (t) => t.qty,
     );
-  const requests = shelters.filter((p) => p.need > 0);
+  const requests = shelters
+    .filter((p) => p.need > 0)
+    .sort(
+      (a, b) => Number(b.need > assigned(b)) - Number(a.need > assigned(a)),
+    );
   const summary = [
     ["Available stock", available, "blankets"],
     ["Shelter demand", demand, "blankets"],
@@ -284,7 +288,9 @@ function App() {
           <b>{p.name}</b>
           <small>
             {p.need} blankets needed
-            {full ? " · " + assigned(p) + " allocated" : ""}
+            {full || (assigned(p) === p.need && p.need)
+              ? " · " + assigned(p) + " allocated"
+              : ""}
           </small>
         </span>
         {badge(p.need ? p.priority : "Fulfilled")}
@@ -312,6 +318,27 @@ function App() {
   function run(t: Trip) {
     const h = hub(t.origin),
       p = shelter(t.dest);
+    if (t.driver && t.driver !== driver) {
+      const next = s!.trips.find(
+        (other) => other.phase === "Open" && other.id !== t.id,
+      );
+      return (
+        <>
+          <p>
+            {t.driver} has this pickup. {driver} can choose a different bundle.
+          </p>
+          {next ? (
+            <button className="btn" onClick={() => show("trip", next.id)}>
+              Next pickup · {shelter(next.dest).name} · {next.qty} blankets
+            </button>
+          ) : (
+            <button className="outline" onClick={() => go(1)}>
+              View dispatch board
+            </button>
+          )}
+        </>
+      );
+    }
     const pickup = ["Reserved", "Open"].includes(t.phase);
     const location = pickup ? h : p;
     return (
@@ -891,19 +918,11 @@ function App() {
                 {preview && (
                   <div className="soft">
                     {preview.events
-                      .slice(
-                        0,
-                        preview.events.findIndex((e) =>
-                          s.events.some(
+                      .filter(
+                        (e) =>
+                          !s.events.some(
                             (a) => e.at === a.at && e.text === a.text,
                           ),
-                        ) < 0
-                          ? 1
-                          : preview.events.findIndex((e) =>
-                              s.events.some(
-                                (a) => e.at === a.at && e.text === a.text,
-                              ),
-                            ),
                       )
                       .map((e, i) => (
                         <p key={i}>{e.text}</p>
