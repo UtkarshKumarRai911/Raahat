@@ -1,0 +1,11 @@
+.local/
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+backend/static/
+.aws-sam/
+.env*
+*.log
+samconfig.toml
+dynamodb-local-metadata.json
