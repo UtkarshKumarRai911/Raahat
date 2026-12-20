@@ -37,3 +37,20 @@ def test_atomicity():
     _, preview = invoke(dict(op="preview", room=room, rev=s["rev"], id="gate", qty=5))
     assert preview["shelters"][0]["need"] == 5
     assert invoke(dict(room=room)) == (code, s)
+
+
+@pytest.mark.skipif(not os.environ.get("INTEGRATION"), reason="Requires DynamoDB Local")
+def test_scenarios_are_read_only():
+    room = uuid.uuid4().hex
+    initial = invoke(dict(room=room))
+
+    def forecast(karol):
+        return invoke(
+            dict(room=room, op="plan", stock=dict(karol=karol, mayur=40, south=30))
+        )
+
+    assert sum(r["qty"] for r in forecast(0)[1]["rows"]) == 70
+    assert sum(r["qty"] for r in forecast(78)[1]["rows"]) == 148
+    for value in (-1, True, 1.2, 1001):
+        assert forecast(value)[0] == 400
+    assert invoke(dict(room=room)) == initial

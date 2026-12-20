@@ -115,6 +115,19 @@ def run(key, b):
         if replay or op == "read":
             return board(s, rev)
         if op == "plan":
+            # Each request owns a fresh, deserialized snapshot. Scenario stock
+            # is used only for this read and can never reach commit().
+            if "stock" in b:
+                stock = b["stock"]
+                if not isinstance(stock, dict) or set(stock) != {
+                    h["id"] for h in s["hubs"]
+                }:
+                    raise ValueError
+                for h in s["hubs"]:
+                    value = stock[h["id"]]
+                    if type(value) is not int or not 0 <= value <= 1000:
+                        raise ValueError
+                    h["stock"] = value
             rows = plan(s)
             return dict(rows=rows, rev=rev, **comparison(s, rows))
         if op == "claim":

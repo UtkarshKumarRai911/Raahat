@@ -1258,3 +1258,130 @@ form {
     gap: 14px;
   }
 }
+dialog:has(.scenario) {
+  width: min(780px, 95vw);
+}
+.scenario {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 26px;
+}
+.scenario > div {
+  min-width: 0;
+}
+.slider {
+  padding: 17px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.slider input[type="range"] {
+  width: 100%;
+  padding: 0;
+  height: 19px;
+  margin: 8px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.choices,
+.key {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+}
+.choices button {
+  flex: 1;
+  background: #eef3f6;
+  padding: 6px 2px;
+  border-radius: 5px;
+}
+.choices button:hover {
+  background: #d6f3e9;
+}
+.forecast {
+  background: #f4f8fa;
+  border-radius: 14px;
+  padding: 19px;
+  font-size: 13px;
+}
+.forecast > .row b {
+  font-size: 22px;
+}
+.coverage {
+  margin: 15px 0;
+}
+.track {
+  background: #ffcca1;
+  border-radius: 6px;
+  height: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+  display: flex;
+}
+.track div:first-child,
+.key span:first-child:before {
+  background: #4679d6;
+}
+.track div + div,
+.key span:nth-child(2):before {
+  background: #00856b;
+}
+.key span:before {
+  content: "";
+  background: #ffcca1;
+  border-radius: 2px;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+}
+.inner textarea {
+  font:
+    14px/1.5 Inter,
+    sans-serif;
+  padding: 12px;
+  height: 145px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  width: 100%;
+}
+@media (max-width: 1040px) {
+  .title,
+  .actions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 680px) {
+  .scenario {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .scenActions {
+    flex-wrap: wrap;
+  }
+  .scenActions button {
+    width: 100%;
+  }
+  .actions .simulate {
+    order: 3;
+    width: 100%;
+  }
+  .slider {
+    padding: 7px 0;
+  }
+  .inner:has(.scenario) {
+    display: flex;
+    flex-direction: column;
+  }
+  .choices button {
+    min-height: 29px;
+  }
+}
+@media (min-width: 681px) and (max-height: 875px) {
+  .inner:has(.scenario) {
+    gap: 11px;
+    padding: 18px;
+  }
+  .inner:has(.scenario) textarea {
+    height: 138px;
+  }
+}

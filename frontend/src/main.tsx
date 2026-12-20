@@ -1,3 +1,5 @@
+import { Scenario } from "./Scenario";
+import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -472,6 +474,7 @@ function App() {
     );
   }
   const titles: Record<string, string> = {
+    scenario: "Shortage simulator",
     demo: "Demo controls",
     profile: "Coordinator",
     activity: "Activity log",
@@ -547,6 +550,15 @@ function App() {
             )}
           </div>
           <div className="actions">
+            {tab === 0 && (
+              <button
+                className="outline simulate"
+                onClick={() => show("scenario")}
+              >
+                <SlidersHorizontal />
+                Simulate shortage
+              </button>
+            )}
             <button className="outline" onClick={() => show("demo")}>
               <FlaskConical />
               Demo mode
@@ -759,6 +771,7 @@ function App() {
       </main>
       {d && (
         <DialogBox name={titles[d.kind]} close={close}>
+          {d.kind === "scenario" && <Scenario board={s} key={s.rev} />}
           {d.kind === "activity" && <div className="items">{events(40)}</div>}
           {d.kind === "profile" && (
             <>

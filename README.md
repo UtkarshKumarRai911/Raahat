@@ -8,6 +8,14 @@ Raahat is a working **Winter Hacks 2026** simulation. It lets a coordinator revi
 
 [Run locally](#local-demo) · [Deploy on AWS](#aws-cloudshell) · [Engineering notes](docs/design.md) · [Submission writeup](docs/submission.md)
 
+## What if a hub closes?
+
+Open **Simulate shortage** on the overview. Close Karol Bagh to see the shortage rise from 28 to 78 blankets. Reset stock, then select **Draft donation request** to get a copyable English and Hindi appeal for the missing 8 blankets at Bangla Sahib and 20 at Patel Nagar. **Simulate +28 blankets** shows the effect of meeting that target.
+
+The simulator calls the same minimum-cost flow planner as the approval screen. Only unassigned hub stock changes in the preview. Existing pickups stay assigned. Close the simulator to return to the shared board. To record a donation that has actually arrived, use Inventory.
+
+![Scenario controls and projected shelter coverage](docs/simulator.png)
+
 ## Try one shift
 
 1. Open **Optimize distribution**. The starting board has 60 units of uncovered critical demand. Serving the oldest requests first would cover 32 of them. The proposed plan covers 60, leaving 28 lower-priority needs uncovered. Both strategies use exactly the same stock. Approve the eight pickups.
